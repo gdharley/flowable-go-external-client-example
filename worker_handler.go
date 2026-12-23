@@ -13,11 +13,13 @@ import (
 func CustomWorker(status int, body string) (flowable.HandlerStatus, *flowable.HandlerResult) {
 	res := &flowable.HandlerResult{
 		Status:    flowable.HandlerSuccess,
-		WorkerId:  "",
 		Variables: []flowable.HandlerVariable{},
 		ErrorCode: "",
 	}
 
+	// status is the HTTP status of the acquire that produced this job, so it is
+	// normally 2xx: an acquire that fails outright is reported through OnError
+	// and retried without reaching the handler.
 	if status >= 400 {
 		res.ErrorCode = fmt.Sprintf("acquire_status_%d", status)
 		res.Status = flowable.HandlerFail
